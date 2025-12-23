@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>لوحة تتبع التغذية الأسبوعية</title>
+
+<style>
+:root{
+    --glass-bg: rgba(255,255,255,0.16);
+    --glass-border: rgba(255,255,255,0.30);
+    --blur: blur(14px);
+}
+
+body{
+    margin:0;
+    font-family:"Segoe UI", Tahoma, sans-serif;
+    background:url("https://up6.cc/2025/10/176640357828951.png") center/cover fixed no-repeat;
+    color:#fff;
+}
+
+/* HEADER */
+.header-image{
+    width:940px;
+    height:340px;
+    margin:25px auto;
+    background:url("https://up6.cc/2025/10/176640357850272.png") center/cover no-repeat;
+    border-radius:22px;
+}
+
+/* GLASS CONTAINER */
+.glass{
+    width:82%;
+    max-width:900px;
+    margin:0 auto 40px;
+    background:var(--glass-bg);
+    backdrop-filter:var(--blur);
+    -webkit-backdrop-filter:var(--blur);
+    border:1px solid rgba(255,255,255,0.3);
+    border-radius:22px;
+    padding:20px;
+}
+
+/* GOALS */
+.goals{
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    margin-bottom:18px;
+}
+.goal-card{
+    background:rgba(255,255,255,0.15);
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    border-radius:14px;
+    padding:10px 14px;
+    text-align:center;
+    width:90px;
+    box-shadow:0 4px 8px rgba(0,0,0,0.2);
+    transition:transform 0.2s;
+    color:inherit;
+}
+.goal-card:hover{transform:translateY(-2px);}
+.goal-card label{
+    font-size:13px;
+    margin-bottom:6px;
+    display:block;
+}
+.goal-card input{
+    width:60px;
+    padding:6px;
+    border:none;
+    border-radius:8px;
+    text-align:center;
+    font-size:13px;
+    color:inherit;
+    background:rgba(255,255,255,0.1);
+}
+/* الخط العلوي الملون */
+.goal-protein{border-top:3px solid #00d1ff;}
+.goal-carbs{border-top:3px solid #f5e1b6;}
+.goal-fat{border-top:3px solid #e74c3c;}
+
+/* TABLE */
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+th,td{
+    padding:6px;
+    text-align:center;
+    border-bottom:1px solid rgba(255,255,255,0.12);
+    font-size:12.5px;
+    background: rgba(255,255,255,0.15); /* خلفية شبه شفافة للخلايا */
+    border-radius:6px;
+}
+
+/* السعرات (غير قابلة للتعديل) */
+td[id^="k-"]{
+    background: rgba(255,255,255,0.22);
+}
+
+/* INPUTS */
+input[type="number"]{
+    width:55px;
+    padding:4px;
+    border-radius:6px;
+    border:none;
+    text-align:center;
+    font-size:12px;
+}
+
+/* DAY HEADER */
+.day-header{
+    background:rgba(0,0,0,0.35);
+    font-weight:bold;
+    font-size:12px;
+}
+
+/* STATUS - خلفية بيضاء */
+.status{
+    padding:2px 6px;
+    border-radius:6px;
+    background:rgba(255,255,255,0.85);
+    font-weight:bold;
+}
+.status.excellent{color:#1abc9c;}
+.status.good{color:#f1c40f;}
+.status.bad{color:#e74c3c;}
+
+/* RESET BUTTON */
+.reset-wrap{
+    text-align:center;
+    margin-top:18px;
+}
+.reset-btn{
+    background:#e74c3c;
+    color:#fff;
+    border:none;
+    padding:10px 26px;
+    border-radius:20px;
+    font-size:13px;
+    cursor:pointer;
+}
+.reset-btn:hover{
+    opacity:0.85;
+}
+
+/* CUSTOM MODAL */
+.modal-bg{
+    display:none;
+    position:fixed;
+    top:0;left:0;width:100%;height:100%;
+    background:rgba(0,0,0,0.55);
+    backdrop-filter:blur(4px);
+    z-index:999;
+}
+.modal{
+    width:320px;
+    max-width:90%;
+    background:rgba(255,255,255,0.18);
+    border-radius:20px;
+    border:1px solid rgba(255,255,255,0.35);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    padding:20px;
+    margin:120px auto;
+    text-align:center;
+    color:#fff;
+}
+.modal p{
+    margin-bottom:20px;
+    font-size:14px;
+}
+.modal button{
+    padding:8px 18px;
+    margin:0 10px;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+    font-size:13px;
+}
+.modal .yes{background:#e74c3c;color:#fff;}
+.modal .no{background:#555;color:#fff;}
+.modal button:hover{opacity:0.85}
+
+/* COLOR PICKER FIXED */
+.color-picker-fixed{
+    position:fixed;
+    bottom:60px;
+    left:50%;
+    transform:translateX(-50%);
+    background:rgba(0,0,0,0.3);
+    border-radius:18px;
+    padding:10px 14px;
+    backdrop-filter:blur(10px);
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    z-index:998;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.35s ease;
+}
+.color-picker-fixed.show{
+    opacity:1;
+    pointer-events:auto;
+}
+.color-picker-btn{
+    display:inline-block;
+    width:28px;
+    height:28px;
+    margin:4px;
+    border-radius:50%;
+    border:2px solid #fff;
+    cursor:pointer;
+}
+#showColorPickerBtn{
+    position:fixed; 
+    bottom:15px; 
+    left:50%; 
+    transform:translateX(-50%);
+    background:#3498db; 
+    color:#fff; 
+    border:none; 
+    padding:6px 12px; 
+    border-radius:12px;
+    cursor:pointer; 
+    z-index:999;
+}
+#showColorPickerBtn:hover{opacity:0.85;}
+
+/* COPYRIGHT */
+.copyright{
+    text-align:center;
+    font-size:12px;
+    color:#fff;
+    margin-top:20px;
+    opacity:0.8;
+    word-wrap: break-word;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header-image"></div>
+
+<div class="glass">
+
+<!-- GOALS -->
+<div class="goals">
+    <div class="goal-card goal-protein">
+        <label>بروتين🥩</label>
+        <input type="number" id="goalProtein">
+    </div>
+    <div class="goal-card goal-carbs">
+        <label>كربوهيدرات🍞</label>
+        <input type="number" id="goalCarbs">
+    </div>
+    <div class="goal-card goal-fat">
+        <label>دهون🥑</label>
+        <input type="number" id="goalFat">
+    </div>
+</div>
+
+<!-- TABLE -->
+<table id="nutritionTable">
+<thead>
+<tr>
+    <th>الوجبة</th>
+    <th>السعرات</th>
+    <th>بروتين</th>
+    <th>دهون</th>
+    <th>كربوهيدرات</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+<!-- RESET BUTTON -->
+<div class="reset-wrap">
+    <button class="reset-btn" onclick="showModal()">حذف جميع المدخلات</button>
+</div>
+
+<!-- حقوق الملكية -->
+<div class="copyright">
+  © جميع الحقوق محفوظة. تصميم، برمجة، فكرة، مملوكة لـ هاني الشريف. يمنع اعادة البيع أو مشاركته مع شخص بدون إذن
+</div>
+
+</div>
+
+<!-- زر فتح لوحة الألوان -->
+<button id="showColorPickerBtn">اختر لون الكتابة</button>
+
+<!-- لوحة الألوان مخفية افتراضيًا -->
+<div class="color-picker-fixed" id="colorPickerFixed">
+    <div id="colorPaletteFixed" style="display:flex; flex-wrap:wrap;"></div>
+</div>
+
+<!-- CUSTOM MODAL -->
+<div class="modal-bg" id="modalBg">
+    <div class="modal">
+        <p>هل أنت متأكد من حذف جميع البيانات؟</p>
+        <button class="yes" onclick="confirmReset()">نعم</button>
+        <button class="no" onclick="hideModal()">لا</button>
+    </div>
+</div>
+
+<script>
+const meals=["فطور","غداء","عشاء","سناك 1","سناك 2"];
+const days=7;
+const tbody=document.querySelector("#nutritionTable tbody");
+
+/* BUILD TABLE */
+for(let d=1;d<=days;d++){
+    const h=document.createElement("tr");
+    h.className="day-header";
+    h.innerHTML=`
+        <td colspan="5">
+        اليوم ${d} —
+        بروتين <span id="dp-${d}">0</span> |
+        كربوهيدرات <span id="dc-${d}">0</span> |
+        دهون <span id="df-${d}">0</span> |
+        سعرات <span id="dk-${d}">0</span> |
+        <span class="status" id="ds-${d}">—</span>
+        </td>`;
+    tbody.appendChild(h);
+
+    meals.forEach((m,i)=>{
+        const r=document.createElement("tr");
+        r.innerHTML=`
+            <td>${m}</td>
+            <td id="k-${d}-${i}">0</td>
+            <td><input type="number" data-d="${d}" data-m="${i}" data-t="p"></td>
+            <td><input type="number" data-d="${d}" data-m="${i}" data-t="f"></td>
+            <td><input type="number" data-d="${d}" data-m="${i}" data-t="c"></td>`;
+        tbody.appendChild(r);
+    });
+}
+
+/* CALCULATION */
+function calculate(){
+    for(let d=1;d<=days;d++){
+        let p=0,c=0,f=0,k=0;
+        meals.forEach((_,m)=>{
+            const ip=+document.querySelector(`[data-d="${d}"][data-m="${m}"][data-t="p"]`).value||0;
+            const ic=+document.querySelector(`[data-d="${d}"][data-m="${m}"][data-t="c"]`).value||0;
+            const ift=+document.querySelector(`[data-d="${d}"][data-m="${m}"][data-t="f"]`).value||0;
+            const kcal=ip*4+ic*4+ift*9;
+            document.getElementById(`k-${d}-${m}`).textContent=kcal;
+            p+=ip;c+=ic;f+=ift;k+=kcal;
+        });
+        document.getElementById(`dp-${d}`).textContent=p;
+        document.getElementById(`dc-${d}`).textContent=c;
+        document.getElementById(`df-${d}`).textContent=f;
+        document.getElementById(`dk-${d}`).textContent=k;
+        evaluate(d,p,c,f);
+    }
+    save();
+}
+
+/* EVALUATION */
+function evaluate(d,p,c,f){
+    const gp=+goalProtein.value||0;
+    const gc=+goalCarbs.value||0;
+    const gf=+goalFat.value||0;
+    const s=document.getElementById(`ds-${d}`);
+    s.className="status";
+    if(p>=gp && c<=gc && f<=gf){
+        s.textContent="ممتاز ✅";s.classList.add("excellent");
+    }else if(p>=gp){
+        s.textContent="جيد ⚠️";s.classList.add("good");
+    }else{
+        s.textContent="يحتاج تحسين ❌";s.classList.add("bad");
+    }
+}
+
+/* STORAGE */
+function save(){
+    const data={goals:{
+        p:goalProtein.value,
+        c:goalCarbs.value,
+        f:goalFat.value
+    },inputs:{}};
+    document.querySelectorAll("input[data-t]").forEach(i=>{
+        data.inputs[`${i.dataset.d}-${i.dataset.m}-${i.dataset.t}`]=i.value;
+    });
+    // حفظ لون النص
+    const color = document.querySelector("table").style.color || "#fff";
+    data.textColor = color;
+    localStorage.setItem("nutritionData",JSON.stringify(data));
+}
+
+function load(){
+    const d=JSON.parse(localStorage.getItem("nutritionData")||"{}");
+    if(d.goals){
+        goalProtein.value=d.goals.p||"";
+        goalCarbs.value=d.goals.c||"";
+        goalFat.value=d.goals.f||"";
+    }
+    if(d.inputs){
+        for(const k in d.inputs){
+            const [di,mi,ti]=k.split("-");
+            const el=document.querySelector(`[data-d="${di}"][data-m="${mi}"][data-t="${ti}"]`);
+            if(el) el.value=d.inputs[k];
+        }
+    }
+    if(d.textColor){
+        document.querySelectorAll("table, table th, table td, .goal-card, .goal-card input, .goal-card label, .copyright").forEach(el=>{
+            el.style.color=d.textColor;
+        });
+    }
+    calculate();
+}
+
+/* MODAL FUNCTIONS */
+const modalBg=document.getElementById("modalBg");
+function showModal(){ modalBg.style.display="block"; }
+function hideModal(){ modalBg.style.display="none"; }
+function confirmReset(){
+    localStorage.removeItem("nutritionData");
+    document.querySelectorAll("input").forEach(i=>i.value="");
+    calculate();
+    hideModal();
+}
+
+/* EVENTS */
+document.querySelectorAll("input").forEach(i=>{
+    i.addEventListener("input",calculate);
+});
+
+load();
+
+/* COLOR PICKER */
+const colors=["#FFB3BA","#FFDFBA","#FFFFBA","#BAFFC9","#BAE1FF","#D0BAFF","#FFC2E2","#BAFFD1","#FFBABA","#BAFFD5",
+              "#FFE0BA","#E0FFBA","#BAE0FF","#D1BAFF","#FFBAD1","#BAFFE0","#FFE0FF","#FFDBBA","#D1FFBA","#BAFFD9",
+              "#000000","#111111","#222222","#333333","#444444","#555555","#666666","#777777","#888888","#999999"];
+const paletteFixed=document.getElementById("colorPaletteFixed");
+colors.forEach(c=>{
+    const b=document.createElement("span");
+    b.className="color-picker-btn";
+    b.style.background=c;
+    b.addEventListener("click",()=>setTextColor(c));
+    paletteFixed.appendChild(b);
+});
+
+function setTextColor(color){
+    document.querySelectorAll("table, table th, table td, .goal-card, .goal-card input, .goal-card label, .copyright").forEach(el=>{
+        el.style.color=color;
+    });
+    const data=JSON.parse(localStorage.getItem("nutritionData")||"{}");
+    data.textColor=color;
+    localStorage.setItem("nutritionData",JSON.stringify(data));
+}
+
+/* TOGGLE COLOR PICKER */
+const colorPickerBtn = document.getElementById("showColorPickerBtn");
+let hideTimer;
+colorPickerBtn.addEventListener("click", ()=>{
+    paletteFixed.parentElement.classList.add("show");
+    paletteFixed.style.display="flex";
+    clearTimeout(hideTimer);
+    hideTimer=setTimeout(()=>{
+        paletteFixed.style.display="none";
+        paletteFixed.parentElement.classList.remove("show");
+    },5000);
+});
+</script>
+
+</body>
+</html>
